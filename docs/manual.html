@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;margin:36px;color:#1e293b;line-height:1.5;font-size:11pt}
+h1{border-bottom:3px solid #10b981;padding-bottom:6px}h2{color:#065f46;border-bottom:1px solid #cbd5e1;margin-top:22px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:10pt}th{background:#064e3b;color:#fff;padding:8px;text-align:left}
+td{border:1px solid #cbd5e1;padding:8px}pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;font-size:9pt}
+</style></head><body>
+<h1>MEDUSA HACKING SUITE v4.0 — Manual Tecnico</h1>
+<p><strong>Hardware:</strong> M5Stack Cardputer ADV (ESP32-S3) | <strong>Backend IA:</strong> 9Router / Ollama | <strong>Host:</strong> macOS / Kali / iSH</p>
+<h2>1. Arquitectura</h2>
+<table><tr><th>Capa</th><th>Archivo</th><th>Descripcion</th></tr>
+<tr><td>Firmware</td><td><code>Medusa_Hacking_Suite_v4_Public.bin</code></td><td>Interfaz tactica, radios Wi-Fi/BLE/IR/RF24/NFC, agente autonomo y servidor RPC (:5001).</td></tr>
+<tr><td>Bridge</td><td><code>medusa_bridge.py</code></td><td>Puente Wi-Fi/Serial USB (115200 bps), audio TTS/STT y control remoto (:5050).</td></tr>
+<tr><td>Station</td><td><code>medusa_station.py</code></td><td>Consola central CLI conectada a 9Router (:20128/v1) con OSINT, Nmap y Function Calling.</td></tr></table>
+<h2>2. Instalacion y Configuracion (.env)</h2>
+<pre>cp .env.example .env
+# Edita NINEROUTER_API_KEY, NINEROUTER_BASE_URL, CARDPUTER_IP y CARDPUTER_RPC_TOKEN
+pip3 install -r requirements.txt
+python3 medusa_station.py</pre>
+<p>En el Cardputer, entra a <strong>5. Medusa System Prefs</strong> para guardar tu Wi-Fi, IP del host y Token RPC.</p>
+<h2>3. Modos y Herramientas Incluidas</h2>
+<table><tr><th>Modo</th><th>Herramientas</th></tr>
+<tr><td>1. Medusa AI &amp; Comms Link</td><td>Chat de voz (microfono MEMS -> Whisper -> 9Router -> altavoz) y texto en tiempo real.</td></tr>
+<tr><td>2. Medusa Tactical Ops</td><td>Wi-Fi Scan JSON, Handshake Capture (.pcap), Evil Portal, Raw 802.11 TX, Beacon Flood, BLE Scan/Spoof, BadUSB HID, IR (GPIO 44), RF24 y MFRC522.</td></tr>
+<tr><td>3. Medusa Cyber Agent</td><td>Agente autonomo estilo Pwnagotchi con estados dinamicos y sincronizacion con IA.</td></tr>
+<tr><td>4. Medusa RPC Slave &amp; Ops</td><td>Servidor JSON-RPC (/rpc) para ejecutar herramientas desde el asistente IA.</td></tr>
+<tr><td>5. Medusa System Prefs</td><td>NVS Wi-Fi/Token, apagado de pantalla en 30s y LED RGB tactico (GPIO 21) solo en operacion activa.</td></tr></table>
+<h2>4. Acciones RPC (cardputer_9router_tools.json)</h2>
+<p><code>wifi.scan_json</code>, <code>handshake.target</code>, <code>handshake.stop</code>, <code>evilportal.start</code>, <code>wifi.raw_tx</code>, <code>ble.raw_adv</code>, <code>ir.send</code>, <code>badusb.type</code>.</p>
+</body></html>

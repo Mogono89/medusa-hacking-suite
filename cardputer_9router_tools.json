@@ -1,0 +1,83 @@
+[
+  {
+    "name": "cardputer_wifi_scan",
+    "action": "wifi.scan_json",
+    "description": "Escanea redes Wi-Fi cercanas desde el Cardputer y devuelve SSID, BSSID, canal y RSSI en JSON.",
+    "params": {}
+  },
+  {
+    "name": "cardputer_handshake_target",
+    "action": "handshake.target",
+    "description": "Lanza ataque Deauth dirigido y captura handshake WPA/WPA2 en PCAP en la SD.",
+    "params": {
+      "ssid": "string",
+      "bssid": "AA:BB:CC:DD:EE:FF",
+      "ch": 1
+    }
+  },
+  {
+    "name": "cardputer_handshake_stop",
+    "action": "handshake.stop",
+    "description": "Detiene la captura de handshake y cierra el archivo PCAP.",
+    "params": {}
+  },
+  {
+    "name": "cardputer_evilportal_start",
+    "action": "evilportal.start",
+    "description": "Levanta un Evil Portal cautivo con SSID personalizado y plantilla .html desde /portals/ en SD.",
+    "params": {
+      "ssid": "string",
+      "html_file": "default.html"
+    }
+  },
+  {
+    "name": "cardputer_wifi_raw_tx",
+    "action": "wifi.raw_tx",
+    "description": "Inyecta una trama 802.11 cruda en hexadecimal en el canal especificado.",
+    "params": {
+      "hex": "hex_string",
+      "ch": 1
+    }
+  },
+  {
+    "name": "cardputer_ble_raw_adv",
+    "action": "ble.raw_adv",
+    "description": "Emite paquetes BLE advertising personalizados en hexadecimal.",
+    "params": {
+      "hex": "hex_string"
+    }
+  },
+  {
+    "name": "cardputer_ir_send",
+    "action": "ir.send",
+    "description": "Emite un codigo infrarrojo por GPIO 44 (NEC, SONY, SAMSUNG, LG, RC5, RC6).",
+    "params": {
+      "proto": "NEC",
+      "code": "0x20DF10EF"
+    }
+  },
+  {
+    "name": "cardputer_badusb_type",
+    "action": "badusb.type",
+    "description": "Ejecuta un payload BadUSB HID sobre Bluetooth.",
+    "params": {
+      "cmd": "string"
+    }
+  },
+  {
+    "name": "cardputer_sd_list",
+    "action": "sd.list",
+    "description": "Lista archivos en la tarjeta microSD del Cardputer (/captures, /portals, /osint).",
+    "params": {
+      "dir": "/captures"
+    }
+  },
+  {
+    "name": "cardputer_sd_read",
+    "action": "sd.read",
+    "description": "Lee el contenido de un archivo de texto de la SD (ej. /captures/creds.txt).",
+    "params": {
+      "path": "/captures/creds.txt"
+    }
+  }
+]
