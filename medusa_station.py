@@ -47,18 +47,6 @@ except ImportError:
 # ===========================================================================
 # DETECCIÓN DE PLATAFORMA (macOS / Kali Linux / iPhone 13 iSH Alpine)
 # ===========================================================================
-def _load_env():
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-    if os.path.isfile(p):
-        for l in open(p):
-            if "=" in l and not l.strip().startswith("#"):
-                k, v = l.strip().split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-_load_env()
-if os.environ.get("NINEROUTER_API_KEY"):
-    os.environ.setdefault("OPENAI_API_KEY", os.environ["NINEROUTER_API_KEY"])
-if os.environ.get("NINEROUTER_BASE_URL"):
-    os.environ.setdefault("IA_MOVIL_URL", os.environ["NINEROUTER_BASE_URL"])
 def detectar_plataforma():
     if sys.platform == "darwin":
         return "macos"

@@ -25,15 +25,7 @@ try:
 except ImportError:
     serial = None
 
-def _load_env():
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-    if os.path.isfile(p):
-        for l in open(p):
-            if "=" in l and not l.strip().startswith("#"):
-                k, v = l.strip().split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-_load_env()
-CARDPUTER_HOST = os.environ.get("CARDPUTER_IP", "192.168.1.50")
+CARDPUTER_HOST = os.environ.get("CARDPUTER_IP", "192.168.1.101")
 CARDPUTER_RPC_PORT = int(os.environ.get("CARDPUTER_RPC_PORT", "5001"))
 BRIDGE_LISTEN_PORT = int(os.environ.get("CARDPUTER_BRIDGE_PORT", "5050"))
 USB_BAUD = 115200
@@ -163,7 +155,7 @@ def generar_mp3_para_speaker_cardputer(cli, texto):
         ffmpeg_bin = cli.resolver_binario("ffmpeg")
         if os.path.isfile(aiff_tmp) and ffmpeg_bin:
             subprocess.run(
-                [ffmpeg_bin, "-y", "-i", aiff_tmp, "-ar", "16000", "-ac", "1", "-ac 1 -ar 22050 -b:a", "24k", mp3_out],
+                [ffmpeg_bin, "-y", "-i", aiff_tmp, "-ar", "22050", "-ac", "1", "-b:a", "32k", mp3_out],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
@@ -418,7 +410,7 @@ def orquestar_ataque(cli, ataque_id):
             sec = int(input("Segundos [20]: ").strip() or "20")
             print(ejecutar_job_cardputer("beacon", {"sec": sec}, esperar_seg=sec))
         elif sub == "2":
-            pref = input("Prefijo /24 [192.168.1]: ").strip() or "192.168.1"
+            pref = input("Prefijo /24 [192.168.31]: ").strip() or "192.168.31"
             res = ejecutar_job_cardputer("sweep", {"prefix": pref}, esperar_seg=15)
             print(res)
             return cli.preguntar_enviar_a_ia(f"Cardputer Sweep {pref}", json.dumps(res))
@@ -658,6 +650,30 @@ def crear_handler_remoto(cli):
                     self._send_json(200, {"response": reply})
                 except Exception as e:
                     self._send_json(500, {"response": f"Error IA: {e}"})
+            elif ruta == "/voice":
+                if not raw_body or len(raw_body) < 100:
+                    self._send_json(400, {"response": "Audio WAV vacío o inválido"})
+                    return
+                os.makedirs(cli.CARPETA_OPS, exist_ok=True)
+                wav_in = os.path.join(cli.CARPETA_OPS, "cp_voice_in.wav")
+                with open(wav_in, "wb") as fw:
+                    fw.write(raw_body)
+                texto_stt = cli.transcribir_audio(wav_in)
+                if not texto_stt:
+                    self._send_json(200, {"response": "[!] No se detectó voz clara en el audio."})
+                    return
+                text_only = "text_only=1" in self.path
+                try:
+                    reply = procesar_prompt_desde_cardputer(cli, texto_stt, hablar_en_cardputer=False)
+                    res_obj = {"response": f"🎙️ {texto_stt}\n----------------\n{reply}"}
+                    if not text_only:
+                        mp3_file = generar_mp3_para_speaker_cardputer(cli, reply)
+                        if mp3_file:
+                            ip_mac = obtener_ip_local_mac()
+                            res_obj["mp3_url"] = f"http://{ip_mac}:{BRIDGE_LISTEN_PORT}/speaker/last.mp3?t={int(time.time())}"
+                    self._send_json(200, res_obj)
+                except Exception as e:
+                    self._send_json(500, {"response": f"Error procesando voz: {e}"})
             elif ruta == "/remote/exec":
                 try:
                     data = json.loads(raw_body.decode("utf-8", errors="replace"))
